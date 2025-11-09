@@ -1,0 +1,25 @@
+version: '3.8'
+
+# Example override file for local development customization
+# Copy this to docker-compose.override.yml and customize
+
+services:
+  yolo-dev:
+    # Override environment variables
+    environment:
+      - DEBUG=true
+      - LOG_LEVEL=DEBUG
+    
+    # Add additional volumes
+    volumes:
+      - ./notebooks:/app/notebooks
+    
+    # Override resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '8'
+          memory: 16G
+    
+    # Add custom command
+    # command: streamlit run streamlit_app.py --server.port 8501

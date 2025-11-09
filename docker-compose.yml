@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  # Main development environment
+  yolo-dev:
+    build:
+      context: .
+      target: development
+    container_name: yolo-training
+    volumes:
+      # Bind mount source code for live development
+      - ./scripts:/app/scripts
+      - ./autolabeling:/app/autolabeling
+      - ./streamlit_app.py:/app/streamlit_app.py
+      - ./preprocessing_config.yaml:/app/preprocessing_config.yaml
+      # Bind mount data directories
+      - ./data:/app/data
+      - ./runs:/app/runs
+      - ./models:/app/models
+    ports:
+      - "8501:8501"
+    environment:
+      - KAGGLE_USERNAME=${KAGGLE_USERNAME}
+      - KAGGLE_KEY=${KAGGLE_KEY}
+      - PYTHONPATH=/app
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  # Training service
+  yolo-train:
+    build:
+      context: .
+      target: training
+    volumes:
+      - ./data:/app/data
+      - ./runs:/app/runs
+    environment:
+      - KAGGLE_USERNAME=${KAGGLE_USERNAME}
+      - KAGGLE_KEY=${KAGGLE_KEY}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    profiles:
+      - training
+
+  # Inference service
+  yolo-inference:
+    build:
+      context: .
+      target: inference
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data
+      - ./runs:/app/runs
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    profiles:
+      - inference

@@ -13,15 +13,39 @@ This repository provides a template for training YOLO models on any Kaggle datas
 - [`requirements.txt`](requirements.txt): Dependencies for the project.
 - [`streamlit_app.py`](streamlit_app.py): Streamlit web app for interactive model training and inference.
 
-## Setup
+## Quick Start
+
+### Docker (Recommended - 5 minutes)
+
+```bash
+# 1. Setup
+cp .env.example .env
+# Edit .env with your Kaggle credentials
+
+# 2. Start
+docker-compose up -d yolo-dev
+
+# 3. Open http://localhost:8501
+```
+
+See [GETTING-STARTED.md](GETTING-STARTED.md) for step-by-step guide.
+
+### Local Installation
+
+```bash
+pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
+
+### Option 2: Local Installation
 
 1. Install dependencies: `pip install -r requirements.txt`
 2. For training: Run `python scripts/main.py --dataset <kaggle-handle> --nc <num-classes> --names <class-names>`
 3. For training with preprocessing: Run `python scripts/main.py --dataset <kaggle-handle> --nc <num-classes> --names <class-names> --preprocess`
 4. For training with NCNN export: Run `python scripts/main.py --dataset <kaggle-handle> --nc <num-classes> --names <class-names> --export-ncnn`
-4. For inference: Run `python scripts/inference.py --model <model-path> --input <image/video/webcam>`
-5. For the Streamlit app: Run `streamlit run streamlit_app.py` (includes pages for training, inference, preprocessing, auto-labeling, and model export)
-6. For non-technical setup: Please see [docs/QUICKSTART-GUIDE.md](docs/QUICKSTART-GUIDE.md)
+5. For inference: Run `python scripts/inference.py --model <model-path> --input <image/video/webcam>`
+6. For the Streamlit app: Run `streamlit run streamlit_app.py` (includes pages for training, inference, preprocessing, auto-labeling, and model export)
+7. For non-technical setup: Please see [docs/QUICKSTART-GUIDE.md](docs/QUICKSTART-GUIDE.md)
 
 ## Data Preprocessing
 
@@ -82,6 +106,23 @@ The Streamlit app includes an "Export" page where you can upload a trained model
 - NCNN is optimized for mobile and embedded devices, providing efficient inference with low latency.
 - Exported models include `.param` and `.bin` files in a directory (e.g., `model_ncnn/`).
 - Use ONNX Runtime or NCNN's inference engine for deployment.
+
+## Docker Support
+
+Run everything in containers for consistent environments:
+
+```bash
+# Start Streamlit app
+docker-compose up -d yolo-dev
+
+# Train a model
+docker-compose run --rm yolo-train --dataset <handle> --nc <num> --names <names>
+
+# Run inference
+docker-compose run --rm yolo-inference --model <path> --input <path>
+```
+
+See [QUICKSTART.md](QUICKSTART.md) for step-by-step guide.
 
 ## Contributing
 

@@ -3,6 +3,13 @@ __pycache__/
 *.py[cod]
 *$py.class
 
+# Docker
+.env
+docker-compose.override.yml
+
+# CI/CD
+ci-reports/
+
 # C extensions
 *.so
 
